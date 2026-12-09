@@ -6,7 +6,7 @@
 
 ```bash
 g++ -O2 -std=c++17 fuzzer_basic.cpp -o fuzzer_basic
-g++ -O2 -std=c++17 target_main.cpp -o target
+g++ -O2 -std=c++17 target.cpp -o target
 
 # manual target check
 ./target 4142 414243     # MATCH
