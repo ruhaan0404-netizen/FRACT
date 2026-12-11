@@ -1,3 +1,4 @@
 Week1/basic_fuzzer/fuzzer_basic
 Week1/basic_fuzzer/target
 Week1/.venv
+Week1/coverage_guided_fuzzer/fuzzer_cov
