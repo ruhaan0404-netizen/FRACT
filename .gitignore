@@ -2,3 +2,17 @@ Week1/basic_fuzzer/fuzzer_basic
 Week1/basic_fuzzer/target
 Week1/.venv
 Week1/coverage_guided_fuzzer/fuzzer_cov
+Week1/Asan/double_free_asan
+Week1/Asan/double_free_plain
+Week1/Asan/global_overflow_plain
+Week1/Asan/global_overflow_asan
+Week1/Asan/heap_overflow_asan
+Week1/Asan/heap_overflow_plain
+Week1/Asan/intra_object_asan
+Week1/Asan/intra_object_plain
+Week1/Asan/intra_ubsan
+Week1/Asan/stack_overflow_asan
+Week1/Asan/stack_overflow_plain
+Week1/Asan/ubsan_demo
+Week1/Asan/use_after_free_asan
+Week1/Asan/use_after_free_plain
