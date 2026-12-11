@@ -1,0 +1,17 @@
+bug,trial,found,seconds,approx_execs,error_type,expected,crash_file
+stack,1,1,10.53,15611,stack-buffer-overflow,stack-buffer-overflow,crashes/stack_t1_crash-434207b62f590bf3f80f40893f9460cdd2bf02e5
+stack,2,1,12.13,13998,stack-buffer-overflow,stack-buffer-overflow,crashes/stack_t2_crash-553f7c910834da5595bcb4ca9f212cbfd9b29a6b
+stack,3,1,12.83,17711,stack-buffer-overflow,stack-buffer-overflow,crashes/stack_t3_crash-eb67ccca422a89909b3ea41a03649575f5c34070
+stack,4,1,10.75,10535,stack-buffer-overflow,stack-buffer-overflow,crashes/stack_t4_crash-1ebf3385544825bf724a38ee30005aa807d0c29a
+stack,5,1,13.81,3638,stack-buffer-overflow,stack-buffer-overflow,crashes/stack_t5_crash-e04f85dd7888bf7dc4cb73c186dea268700ab562
+uaf,1,1,36.52,68730,heap-use-after-free,heap-use-after-free,crashes/uaf_t1_crash-522402524eb422ca226bdf8d88c834727f326397
+uaf,2,1,16.54,6870,heap-use-after-free,heap-use-after-free,crashes/uaf_t2_crash-86e06461068ef5e3069926256abab2c369b87278
+uaf,3,1,15.35,7362,heap-use-after-free,heap-use-after-free,crashes/uaf_t3_crash-16a247656efc3b5e031a2a0a763527e37a467b35
+uaf,4,1,20.67,97363,heap-use-after-free,heap-use-after-free,crashes/uaf_t4_crash-f829284ea9c13944f84d02980169ab4d96a7ab63
+uaf,5,1,17.55,27794,heap-use-after-free,heap-use-after-free,crashes/uaf_t5_crash-bd67d7ac47ffde4a4ee5d081fad398190aff2e58
+heap,1,1,29.14,782,heap-buffer-overflow,heap-buffer-overflow,crashes/heap_t1_crash-7072df2a42745777de0e9a081431a608ba85aee9
+heap,2,1,9.62,2123,heap-buffer-overflow,heap-buffer-overflow,crashes/heap_t2_crash-2be49579463e7bde0b4cac5c5e550ce16cccc7ae
+heap,3,1,14.84,2542,heap-buffer-overflow,heap-buffer-overflow,crashes/heap_t3_crash-15220fa70ab1fc9b32d03e2905f31719112211cc
+heap,4,1,8.80,1212,heap-buffer-overflow,heap-buffer-overflow,crashes/heap_t4_crash-7d4ec1b6559b8b42ef9eb9315a6ca6fd5c4e5a20
+heap,5,1,9.97,755,heap-buffer-overflow,heap-buffer-overflow,crashes/heap_t5_crash-1083f77d236edd2aebd935566000b76c9206e9dd
+control,1,0,61.16,40354387,none,none,none

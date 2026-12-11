@@ -16,3 +16,12 @@ Week1/Asan/stack_overflow_plain
 Week1/Asan/ubsan_demo
 Week1/Asan/use_after_free_asan
 Week1/Asan/use_after_free_plain
+Week1/LibFuzzer/crashes 
+Week1/LibFuzzer/logs 
+Week1/LibFuzzer/seeds 
+Week1/LibFuzzer/work
+Week1/LibFuzzer/minimized
+Week1/LibFuzzer/fuzz_control
+Week1/LibFuzzer/fuzz_heap
+Week1/LibFuzzer/fuzz_stack
+Week1/LibFuzzer/fuzz_uaf
