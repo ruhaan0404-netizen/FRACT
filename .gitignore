@@ -25,3 +25,11 @@ Week1/LibFuzzer/fuzz_control
 Week1/LibFuzzer/fuzz_heap
 Week1/LibFuzzer/fuzz_stack
 Week1/LibFuzzer/fuzz_uaf
+Week1/AFLpp/crashes_afl 
+Week1/AFLpp/logs_afl 
+Week1/AFLpp/seeds 
+Week1/AFLpp/work_afl 
+Week1/AFLpp/afl_control 
+Week1/AFLpp/afl_heap
+Week1/AFLpp/afl_stack
+Week1/AFLpp/afl_uaf

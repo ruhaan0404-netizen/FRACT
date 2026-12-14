@@ -1,0 +1,17 @@
+bug,trial,found,seconds,execs,error_type,expected,crash_file
+stack,1,0,60,934690,none,stack-buffer-overflow,none
+stack,2,0,60,782737,none,stack-buffer-overflow,none
+stack,3,0,60,464116,none,stack-buffer-overflow,none
+stack,4,0,60,620239,none,stack-buffer-overflow,none
+stack,5,0,60,953183,none,stack-buffer-overflow,none
+uaf,1,0,60,1566785,none,heap-use-after-free,none
+uaf,2,0,60,1070356,none,heap-use-after-free,none
+uaf,3,0,60,727413,none,heap-use-after-free,none
+uaf,4,0,60,743727,none,heap-use-after-free,none
+uaf,5,0,60,2312811,none,heap-use-after-free,none
+heap,1,0,60,1109699,none,heap-buffer-overflow,none
+heap,2,0,60,971863,none,heap-buffer-overflow,none
+heap,3,0,60,571166,none,heap-buffer-overflow,none
+heap,4,0,60,825205,none,heap-buffer-overflow,none
+heap,5,0,60,1138209,none,heap-buffer-overflow,none
+control,1,0,60,3272373,none,none,none
