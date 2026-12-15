@@ -112,17 +112,17 @@ deepest depth is below N timed out.
 
 10 trials per setting. Guided timeout 60 s, basic timeout 20 s.
 
-| N | Basic: found | Basic: median iterations | Guided: found | Guided: median iterations |
+| N | Basic: found | Basic: median iterations (sec) | Guided: found | Guided: median iterations (sec) |
 |---|---|---|---|---|
-| 1 | TBD | TBD | TBD | TBD |
-| 2 | TBD | TBD | TBD | TBD |
-| 3 | TBD | TBD | TBD | TBD |
-| 4 | TBD | TBD | TBD | TBD |
-| 6 | not run | not run | TBD | TBD |
-| 8 | not run | not run | TBD | TBD |
-| 12 | not run | not run | TBD | TBD |
-| 16 | not run | not run | TBD | TBD |
-| 32 | not run | not run | TBD | TBD |
+| 1 | 10/10 | 182 (0.000s) | 10/10 | 162 (0.000s) |
+| 2 | 10/10 | 69,616 (0.014s) | 10/10 | 3,514 (0.001s) |
+| 3 | 4/10 | > 80,740,352 (> 20.072s) | 10/10 | 15,210 (0.004s) |
+| 4 | 0/10 | > 78,118,912 (> 20.147s) | 10/10 | 50,794 (0.008s) |
+| 6 | not run | not run | 10/10 | 217,186 (0.033s) |
+| 8 | not run | not run | 10/10 | 429,061 (0.085s) |
+| 12 | not run | not run | 10/10 | 1,332,065 (0.289s) |
+| 16 | not run | not run | 10/10 | 4,110,256 (0.826s) |
+| 32 | not run | not run | 10/10 | 31,414,245 (7.277s) |
 
 A `>` before a median means fewer than half the trials finished, so the
 value is only a lower bound.
@@ -248,3 +248,89 @@ report gives the "freed by" and "previously allocated by" locations.
 - An overflow large enough to skip past a redzone into another valid object
   can also evade ASan (not tested here).
 - All programs were built at `-O0` only; optimisation levels were not compared.
+
+## Task 5: libFuzzer
+
+### Target and harness
+
+- `Week1/LibFuzzer/parser.cpp` implements a packet-stream parser (`0xA5 <type> <len> <payload...>`) with three independent bugs enabled via `-DBUG_STACK` (`handle_name` copies `len` up to 255 bytes into `char name[16]`), `-DBUG_UAF` (`handle_session` frees `st.sess` on `'C'` without clearing the pointer, then `'W'` writes `st.sess->id`), and `-DBUG_HEAP` (`handle_record` allocates `cap = p[0]` bytes and copies `len - 1` bytes without clamping), plus a bug-free `control` build.
+- Built with `clang++ -g -O1 -std=c++17 -fsanitize=fuzzer,address -fno-omit-frame-pointer` and seeded with three valid non-crashing packets (`name.bin`, `session.bin`, `record.bin`).
+
+### Results
+
+5 trials per bug (60 s limit), plus 1 bug-free control trial (`Week1/LibFuzzer/results_libfuzzer.csv`):
+
+| Bug | Found | Median sec (min–max) | Median approx. execs | Right ASan bug type |
+|---|---|---|---|---|
+| `stack` (`stack-buffer-overflow`) | 5/5 | 0.06 (0.05–0.07) | 13,998 | 5/5 |
+| `uaf` (`heap-use-after-free`) | 5/5 | 0.09 (0.04–0.19) | 27,794 | 5/5 |
+| `heap` (`heap-buffer-overflow`) | 5/5 | 0.03 (0.03–0.04) | 1,212 | 5/5 |
+| `control` | 0/1 | 61.27 s | 20,758,665 (~340,305 exec/s) | n/a |
+
+Minimized crash inputs (`Week1/LibFuzzer/minimized/`):
+- `stack.bin` (19 bytes): `a5 01 10` + 16 payload bytes (writes 16 bytes + NUL into `name[16]`).
+- `uaf.bin` (13 bytes): `a5 02 01 4f a5 02 02 43 57 a5 02 01 57` (`'O'` -> `'C'` -> `'W'`).
+- `heap.bin` (6 bytes): `a5 03 03 01 63 64` (`cap = 1`, copies 2 bytes).
+
+## Task 6: AFL++
+
+### Setup and results
+
+Same `parser.cpp` and seeds, wrapped in persistent mode (`__AFL_INIT()` + `__AFL_LOOP(10000)` in `Week1/AFLpp/fuzz_afl.cpp`) and compiled with `AFL_USE_ASAN=1 afl-clang-fast++ -g -O1 -std=c++17` (`Week1/AFLpp/run_afl.sh`, 5 trials x 60 s per bug + 1 control).
+
+Recorded in `Week1/AFLpp/results_afl.csv` (which checks `default/crashes/`):
+
+| Bug | Crashes recorded | Median sec | Median execs | Hangs saved (`default/hangs/`) |
+|---|---|---|---|---|
+| `stack` | 0/5 | > 60 | > 782,737 | 12–14 per trial |
+| `uaf` | 0/5 | > 60 | > 1,070,356 | 11–13 per trial |
+| `heap` | 0/5 | > 60 | > 971,863 | 12–13 per trial |
+| `control` | 0/1 | 60 | 3,272,373 (~54,539 exec/s) | 0 |
+
+### Why AFL++ recorded 0 crashes (and what actually happened)
+
+`run_afl.sh` enabled `AFL_USE_ASAN=1` at compile time without setting `ASAN_OPTIONS=abort_on_error=1:symbolize=0:detect_leaks=0` at runtime. When ASan detected a bug, it invoked `llvm-symbolizer` (~160 ms, exceeding AFL++'s 20 ms `exec_timeout`) and exited with code `1` instead of raising `SIGABRT`. AFL++ therefore classified every ASan hit as a **hang** rather than a crash.
+
+Replaying `hangs/id:000000,...` from every trial directly against `./afl_stack`, `./afl_uaf`, and `./afl_heap` confirms all 15/15 trials triggered the exact expected ASan bug (`stack-buffer-overflow`, `heap-use-after-free`, `heap-buffer-overflow`):
+
+| Bug | Trials hitting bug (via `hangs/`) | Median time to first hit | Median execs to first hit |
+|---|---|---|---|
+| `stack` | 5/5 | 1.063 s (1.039–1.268 s) | 1,790 (757–13,363) |
+| `uaf` | 5/5 | 1.050 s (1.036–1.852 s) | 1,120 (371–46,046) |
+| `heap` | 5/5 | 1.121 s (1.036–1.287 s) | 5,401 (371–14,302) |
+
+## Task 7: Analysis and comparison of fuzzing approaches
+
+### 1. Basic mutation-based vs. coverage-guided fuzzer (Tasks 2 and 3)
+
+- **Complexity shift (exponential vs. polynomial):** Without feedback, each added condition multiplies the search space by ~256x (plus mutation-selection overhead). In Task 2, 100% success at 1 byte (median 93 iters) and 2 bytes (397,892 iters) collapsed to 3/10 at 3 bytes (>584M iters at 60 s) and 0/10 at 4 bytes (>586M iters). In Task 3 (20 s basic timeout), `basic` fell from 10/10 at $N=2$ (69,616 iters) to 4/10 at $N=3$ (>80.7M iters) and 0/10 at $N=4$ (never reaching depth 4; median deepest depth 3).
+- **Additive progress with coverage guidance:** Saving inputs that hit a new `cov[i+1]` slot converts guessing $N$ bytes simultaneously into $N$ single-byte problems. `guided` solved 10/10 trials at every length up to $N=32$ (31,414,245 iters, 7.277 s).
+- **Observed $O(N^3)$ scaling of the simple guided fuzzer:** Across $N=4..32$, `median_iters / N^3` stays nearly constant at ~770–1,005 (`N=4`: 794, `N=8`: 838, `N=16`: 1,004, `N=32`: 959), matching the straight line of slope ~3 on `plot_scaling.png`. That cubic cost comes from (a) $N$ sequential stages, (b) uniform parent selection picking the single frontier entry out of $k+1$ corpus items with probability $\sim 1/k$, and (c) random byte mutations hitting index $k$ with probability $\sim 1/k$.
+
+### 2. libFuzzer vs. AFL++ (Tasks 5 and 6)
+
+- **Recorded outcome vs. actual bug discovery:** In the unadjusted scripts, libFuzzer reported `5/5` crashes per bug in `0.03–0.09 s`, while AFL++ reported `0/5` crashes (`>60 s`) because missing `ASAN_OPTIONS=abort_on_error=1:symbolize=0:detect_leaks=0` caused ASan errors to be saved under `default/hangs/` rather than `default/crashes/`.
+- **Wall-clock speed vs. execution count:**
+  - On wall-clock time, **libFuzzer was ~12–37x faster** (`0.03–0.09 s` median vs. `1.05–1.12 s` to first ASan hang in AFL++).
+  - On raw executions to first hit, **AFL++ used fewer executions** for `stack` (1,790 vs. 13,998) and `uaf` (1,120 vs. 27,794), while libFuzzer used fewer for `heap` (1,212 vs. 5,401).
+  - On the bug-free `control` binary over 60 s, **libFuzzer achieved ~6.2x higher throughput** (`~340,305 exec/s`, 20.76M runs) than AFL++ persistent mode (`~54,539 exec/s`, 3.27M runs).
+
+### 3. Why those speed differences occurred
+
+- **In-process vs. pipe-synchronized persistent loop:** libFuzzer links `LLVMFuzzerTestOneInput` directly into the fuzzer process and calls it in-memory with inline 8-bit counters (~3 µs/exec). AFL++ persistent mode (`__AFL_LOOP(10000)`) still synchronizes with the `afl-fuzz` parent over pipes on every iteration (~18 µs/exec on `control`), plus pays ~1 s of fork-server startup and dry-run calibration before fuzzing begins.
+- **Different mutation and scheduling strategies:** AFL++ begins with deterministic bitflips/byte-ops and havoc/splice on the 3 seeds; mutating `session.bin` (`O` -> `W` -> `C`) or `name.bin` (`len=5`) quickly hits `uaf` and `stack` in ~1–2k execs. libFuzzer starts immediately with random havoc mutations, Entropic corpus scheduling, and `CMP`/`PersAutoDict` value profiling, finding `heap` (`len-1 > cap`) in ~1.2k execs and making up for higher exec counts on `stack`/`uaf` with 6x higher execution speed.
+- **Role of ASan (Task 4 -> Tasks 5–6):** Without ASan, `stack_overflow`, `global_overflow`, and `use_after_free` in Task 4 exited with status 0. Both libFuzzer and AFL++ relied on ASan to turn silent memory corruption in `parser.cpp` into immediate failures.
+
+### 4. Where coverage feedback was particularly useful
+
+- **Chained / multi-stage conditions (Task 3):** Any branch structure where reaching step $k+1$ requires satisfying step $k$ first (`in[0..N-1] == secret[0..N-1]`). Without feedback, progress at $k=3$ is thrown away; with feedback, it is preserved in the corpus.
+- **Stateful parsers and multi-packet sequences (Tasks 5–6):** In `parser.cpp`, triggering `uaf` requires parsing a valid `MAGIC` (`0xA5`), dispatching `T_SESSION` (`0x02`), and ordering `'O'` -> `'C'` -> `'W'`. Coverage edges on each handler (`handle_name`, `handle_session` cases `'O'`/`'C'`/`'W'`, `handle_record`) and packet-loop branches let both libFuzzer and AFL++ retain partially valid packets and combine them (e.g., `CrossOver` in libFuzzer, `splice` in AFL++).
+- **Where feedback helps less:** Monolithic checks (hashes, checksums, or multi-byte `memcmp` without comparison instrumentation) give no intermediate edge signal, and intra-object struct overflows (`intra_object.cpp` in Task 4) remain invisible to ASan even if coverage reaches the buggy line.
+
+### 5. Limitations, unsuccessful experiments, and timeouts
+
+- **Basic fuzzer timeouts (Tasks 2 and 3):** At 3 bytes, 7/10 trials timed out in Task 2 (60 s) and 6/10 in Task 3 (20 s); at 4 bytes, 10/10 timed out in both tasks. In Task 3, `basic` was not run for $N \ge 6$ because $N=4$ already timed out 100% of the time.
+- **Experimental confounders in Task 3:** `basic` and `guided` used different mutation-stacking caps (`BASIC_MAX_STACK = 8` vs. `GUIDED_MAX_STACK = 3`), and `guided` used uniform parent selection rather than energy-based scheduling (which explains the $O(N^3)$ scaling).
+- **AFL++ `ASAN_OPTIONS` misconfiguration (Task 6):** Omitting `ASAN_OPTIONS=abort_on_error=1:symbolize=0:detect_leaks=0` caused all 15 buggy AFL++ trials to report `0/5` crashes and run to the 60 s timeout, hiding the bugs in `default/hangs/` and degrading throughput from ~54.5k exec/s (`control`) to 7.7k–38.5k exec/s due to repeated 160 ms symbolizer timeouts and child respawns.
+- **AFL++ calibration instability:** AFL++ reported `stability: 92.59%` (`93.55%` on `uaf`) and `1` variable corpus entry during calibration, likely from lazy runtime/ASan initialization on the first persistent-loop iteration or persistent state (`g_sink`).
+- **Sanitizer blind spots (Task 4):** ASan did not detect intra-struct overflow (`name[8]` into `is_admin`); UBSan `-fsanitize=bounds` caught it only because the access used fixed-size array indexing rather than `memcpy`/`strcpy`. All Task 4 builds were tested at `-O0` only.
