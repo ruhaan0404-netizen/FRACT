@@ -1,9 +1,9 @@
 # Usage: gnuplot -e "input='results/baseline_summary.dat'; output='results/baseline_ttc.png'" plots/plot_baseline.gp
 # Expected whitespace-separated columns: target aflpp_med libfuzzer_med
-set terminal pngcairo size 860,480 enhanced font "Sans,11"
+set terminal pngcairo size 860,480 noenhanced font "Sans,11"
 set output output
 
-set title "Baseline Median Time to First Crash (lower is faster; timeouts capped at 30s)"
+set title "Baseline Median Time to First Crash (lower is faster; timeouts: 30s toy, 20s FTS)"
 set ylabel "Median time to first crash (s)"
 set style data histograms
 set style histogram cluster gap 1
