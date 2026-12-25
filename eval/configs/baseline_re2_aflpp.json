@@ -1,0 +1,19 @@
+{
+  "name": "baseline_re2_aflpp",
+  "target": "./build/fts/re2_afl/re2-2014-12-09_aflpp",
+  "target_name": "re2-2014-12-09",
+  "fuzzer": "aflpp",
+  "seeds": "./targets/fts_seeds/re2",
+  "timeout_seconds": 20,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_re2_aflpp",
+  "aflpp": {
+    "memory_limit": "none",
+    "bench_until_crash": true,
+    "asan_options": "abort_on_error=1:symbolize=0:detect_leaks=0",
+    "extra_args": []
+  }
+}

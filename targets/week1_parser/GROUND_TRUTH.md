@@ -1,0 +1,22 @@
+# week1_parser (stack / uaf / heap)
+
+- Source: `Week1/LibFuzzer/parser.cpp` (identical logic in `Week1/AFLpp/parser.cpp`)
+- Bug locations:
+  - `parser_bug1` (`-DBUG_STACK`): `handle_name()`, `Week1/LibFuzzer/parser.cpp:30`
+  - `parser_bug2` (`-DBUG_UAF`): `handle_session()`, `Week1/LibFuzzer/parser.cpp:54` (freed at line 48)
+  - `parser_bug3` (`-DBUG_HEAP`): `handle_record()`, `Week1/LibFuzzer/parser.cpp:69`
+- Bug types:
+  - `parser_bug1`: `stack-buffer-overflow`
+  - `parser_bug2`: `heap-use-after-free`
+  - `parser_bug3`: `heap-buffer-overflow`
+- Trigger conditions:
+  - Packet framing: `0xA5 <type> <len> <payload...>`
+  - `parser_bug1`: `type == 0x01`, `len >= 16` (writes `len + 1` bytes including NUL into `char name[16]`).
+  - `parser_bug2`: `type == 0x02` sequence `'O'` (alloc `Session`) -> `'C'` (`free(st.sess)` without nulling) -> `'W'` (writes `st.sess->id`).
+  - `parser_bug3`: `type == 0x03`, `len >= 2`, `cap = payload[0] > 0`, `len - 1 > cap`.
+- Expected difficulty: easy
+- Minimal crashing inputs (verified in Week 1 `Week1/LibFuzzer/minimized/`):
+  - `parser_bug1`: `a5 01 10 00 00 00 00 00 00 00 00 00 0d 00 00 0d 00 00 0d` (19 bytes)
+  - `parser_bug2`: `a5 02 01 4f a5 02 02 43 57 a5 02 01 57` (13 bytes)
+  - `parser_bug3`: `a5 03 03 01 63 64` (6 bytes)
+- Notes: Initial seeds are `Week1/LibFuzzer/seeds/{name.bin,session.bin,record.bin}` (valid non-crashing packets).

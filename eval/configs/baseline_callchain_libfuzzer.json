@@ -1,0 +1,13 @@
+{
+  "name": "baseline_callchain_libfuzzer",
+  "target": "./build/targets/callchain_libfuzzer",
+  "target_name": "callchain",
+  "fuzzer": "libfuzzer",
+  "seeds": "./targets/toy/callchain/seeds",
+  "timeout_seconds": 30,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_callchain_libfuzzer"
+}

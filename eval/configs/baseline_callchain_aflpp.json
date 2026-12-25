@@ -1,0 +1,19 @@
+{
+  "name": "baseline_callchain_aflpp",
+  "target": "./build/targets/callchain_aflpp",
+  "target_name": "callchain",
+  "fuzzer": "aflpp",
+  "seeds": "./targets/toy/callchain/seeds",
+  "timeout_seconds": 30,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_callchain_aflpp",
+  "aflpp": {
+    "memory_limit": "none",
+    "bench_until_crash": true,
+    "asan_options": "abort_on_error=1:symbolize=0:detect_leaks=0",
+    "extra_args": []
+  }
+}

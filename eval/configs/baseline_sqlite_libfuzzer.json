@@ -1,0 +1,13 @@
+{
+  "name": "baseline_sqlite_libfuzzer",
+  "target": "./build/fts/sqlite/sqlite-2016-11-14-fsanitize_fuzzer",
+  "target_name": "sqlite-2016-11-14",
+  "fuzzer": "libfuzzer",
+  "seeds": "./targets/fts_seeds/sqlite",
+  "timeout_seconds": 20,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_sqlite_libfuzzer"
+}

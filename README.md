@@ -334,3 +334,73 @@ Replaying `hangs/id:000000,...` from every trial directly against `./afl_stack`,
 - **AFL++ `ASAN_OPTIONS` misconfiguration (Task 6):** Omitting `ASAN_OPTIONS=abort_on_error=1:symbolize=0:detect_leaks=0` caused all 15 buggy AFL++ trials to report `0/5` crashes and run to the 60 s timeout, hiding the bugs in `default/hangs/` and degrading throughput from ~54.5k exec/s (`control`) to 7.7k–38.5k exec/s due to repeated 160 ms symbolizer timeouts and child respawns.
 - **AFL++ calibration instability:** AFL++ reported `stability: 92.59%` (`93.55%` on `uaf`) and `1` variable corpus entry during calibration, likely from lazy runtime/ASan initialization on the first persistent-loop iteration or persistent state (`g_sink`).
 - **Sanitizer blind spots (Task 4):** ASan did not detect intra-struct overflow (`name[8]` into `is_admin`); UBSan `-fsanitize=bounds` caught it only because the access used fixed-size array indexing rather than `memcpy`/`strcpy`. All Task 4 builds were tested at `-O0` only.
+
+---
+
+# Week 2: Evaluation Harness
+
+## Part A: Concept Understanding
+
+- **AFL++ paper notes:** [docs/week2/aflpp_notes.md](docs/week2/aflpp_notes.md) (6-component map, single-variable `-p fast` vs `-p explore` experiment design, Week 1 tie-in).
+- **Evaluation mistakes checklist:** [docs/week2/eval_mistakes.md](docs/week2/eval_mistakes.md) (12 mistakes from Klees et al., 3 enforced runner rules, A/A contention prediction).
+- **Edge vs. block coverage demo:** [docs/week2/edge_vs_block.md](docs/week2/edge_vs_block.md) + [docs/week2/edge_vs_block/run.sh](docs/week2/edge_vs_block/run.sh).
+  - `inline-8bit-counters`: both `0x02` (`B->C`) and `0x03` (`C->B`) hit the exact same 7 counter slots (`0 1 2 4 5 6 7`, `Identical block set? YES`).
+  - `trace-pc-guard`: distinct edge pairs (`(3->6), (8->7)` vs `(3->7), (8->6)`, `Identical edge-pair set? NO`).
+
+## Part B: Targets, Stats Library, Runner, and Validation
+
+### Build and test
+
+```bash
+# Build all toy targets + Week 1 parser (libFuzzer and AFL++ modes)
+./scripts/build_targets.sh
+
+# Optional: build selected fuzzer-test-suite targets (sqlite, re2, json)
+./scripts/build_fts.sh
+
+# Build fract_stats, fract-exp, and run unit tests
+cmake -S . -B build
+cmake --build build -j
+ctest --test-dir build --output-on-failure    # 7/7 tests passed
+```
+
+Design decisions are documented in [docs/decisions/](docs/decisions/) (`001_config_format.md` through `004_target_choices.md`), and target ground truth in `targets/toy/*/GROUND_TRUTH.md`, `targets/week1_parser/GROUND_TRUTH.md`, [targets/fuzzer_test_suite_notes.md](targets/fuzzer_test_suite_notes.md), and [targets/targets.json](targets/targets.json).
+
+### A/A Test (`aa_parser_bug1_aflpp`)
+
+20 identical sequential `aflpp` trials on `parser_bug1` (`cpus: [0]`, 30 s limit, fresh `trial_<id>` dir per trial), split 1,000 times into 10 vs. 10 groups via `fract-exp analyze-aa`:
+
+- Crashes found: `20/20`
+- Example split #1: Group A median `0.1335s` (`IQR=0.0300s`), Group B median `0.1155s` (`IQR=0.0428s`), `p = 0.7048`, `A12 = 0.55`
+- **False-positive rate (`p < 0.05`):** **`51 / 1000` (`5.10%`)**, mean **`A12 = 0.4987`**
+
+### Baseline Comparison (`AFL++` vs. `libFuzzer`)
+
+5 trials per fuzzer per target (`cpus: [0]` for toy/FTS, `[0..3]` for `parser_bug1`; 30 s timeout for toy/`parser_bug1`, 20 s timeout for FTS; timeouts treated as right-censored at the timeout for Mann-Whitney U and `A12`):
+
+| Target | Fuzzer | Trials | Median time to crash (s) | IQR (s) | Crashes / trials | Median edges | A12 (AFL++ vs libFuzzer) | Mann-Whitney p |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| `parser_bug1` | AFL++ | 5 | 0.127 | 0.042 | 5/5 | 26 | 1.0000 | 0.0090 |
+| `parser_bug1` | libFuzzer | 5 | 0.037 | 0.008 | 5/5 | 23 | — | — |
+| `magic_value` | AFL++ | 5 | >= 30.000 | 0.000 | 0/5 | 8 | 1.0000 | 0.0053 |
+| `magic_value` | libFuzzer | 5 | 0.023 | 0.003 | 5/5 | 6 | — | — |
+| `checksum` | AFL++ | 5 | 4.745 | 4.124 | 5/5 | 13 | 1.0000 | 0.0090 |
+| `checksum` | libFuzzer | 5 | 0.407 | 0.374 | 5/5 | 8 | — | — |
+| `nested` | AFL++ | 5 | 8.308 | 7.035 | 5/5 | 16 | 1.0000 | 0.0090 |
+| `nested` | libFuzzer | 5 | 1.352 | 0.403 | 5/5 | 11 | — | — |
+| `callchain` | AFL++ | 5 | 7.319 | 4.854 | 5/5 | 28 | 1.0000 | 0.0090 |
+| `callchain` | libFuzzer | 5 | 0.189 | 0.180 | 5/5 | 21 | — | — |
+| `json-2017-02-12` | AFL++ | 5 | 0.745 | 3.197 | 5/5 | 327 | 0.0800 | 0.0236 |
+| `json-2017-02-12` | libFuzzer | 5 | >= 20.000 | 0.000 | 1/5 | 585 | — | — |
+| `re2-2014-12-09` | AFL++ | 5 | >= 20.000 | 0.000 | 0/5 | 1,973 | 0.5000 | 1.0000 |
+| `re2-2014-12-09` | libFuzzer | 5 | >= 20.000 | 0.000 | 0/5 | 1,970 | — | — |
+| `sqlite-2016-11-14` | AFL++ | 5 | >= 20.000 | 0.000 | 0/5 | 2,201 | 0.5000 | 1.0000 |
+| `sqlite-2016-11-14` | libFuzzer | 5 | >= 20.000 | 0.000 | 0/5 | 2,134 | — | — |
+
+*(Note: for time-to-crash, smaller is faster, so `A12 = 1.0000` means libFuzzer beat AFL++ on all 5×5 pairs; `A12 = 0.0800` on `json-2017-02-12` means AFL++ beat libFuzzer. Raw `edges` are not directly comparable across fuzzers because AFL++ and libFuzzer count different instrumentation hooks.)*
+
+Plots can be rendered once `gnuplot` is installed (`sudo apt install gnuplot`):
+```bash
+gnuplot -e "input='results/aa_parser_bug1_aflpp/aa_splits.csv'; output='results/aa_pvalues.png'" plots/plot_aa.gp
+gnuplot -e "input='results/baseline_summary.dat'; output='results/baseline_ttc.png'" plots/plot_baseline.gp
+```

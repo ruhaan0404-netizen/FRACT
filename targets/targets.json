@@ -1,0 +1,82 @@
+[
+  {
+    "name": "magic_value",
+    "kind": "toy",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/toy/magic_value/GROUND_TRUTH.md",
+    "seeds": "targets/toy/magic_value/seeds",
+    "status": "ready"
+  },
+  {
+    "name": "checksum",
+    "kind": "toy",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/toy/checksum/GROUND_TRUTH.md",
+    "seeds": "targets/toy/checksum/seeds",
+    "status": "ready"
+  },
+  {
+    "name": "nested",
+    "kind": "toy",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/toy/nested/GROUND_TRUTH.md",
+    "seeds": "targets/toy/nested/seeds",
+    "status": "ready"
+  },
+  {
+    "name": "callchain",
+    "kind": "toy",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/toy/callchain/GROUND_TRUTH.md",
+    "seeds": "targets/toy/callchain/seeds",
+    "status": "ready"
+  },
+  {
+    "name": "parser_bug1",
+    "kind": "week1_parser",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/week1_parser/GROUND_TRUTH.md",
+    "seeds": "targets/week1_parser/seeds",
+    "status": "ready"
+  },
+  {
+    "name": "parser_bug2",
+    "kind": "week1_parser",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/week1_parser/GROUND_TRUTH.md",
+    "seeds": "targets/week1_parser/seeds",
+    "status": "ready"
+  },
+  {
+    "name": "parser_bug3",
+    "kind": "week1_parser",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/week1_parser/GROUND_TRUTH.md",
+    "seeds": "targets/week1_parser/seeds",
+    "status": "ready"
+  },
+  {
+    "name": "sqlite-2016-11-14",
+    "kind": "fuzzer_test_suite",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/fuzzer_test_suite_notes.md",
+    "seeds": "targets/fts_seeds/sqlite",
+    "status": "ready"
+  },
+  {
+    "name": "re2-2014-12-09",
+    "kind": "fuzzer_test_suite",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/fuzzer_test_suite_notes.md",
+    "seeds": "targets/fts_seeds/re2",
+    "status": "ready"
+  },
+  {
+    "name": "json-2017-02-12",
+    "kind": "fuzzer_test_suite",
+    "fuzzer_modes": ["libfuzzer", "aflpp"],
+    "ground_truth": "targets/fuzzer_test_suite_notes.md",
+    "seeds": "targets/fuzzer_test_suite/json-2017-02-12/seeds",
+    "status": "ready"
+  }
+]

@@ -33,3 +33,11 @@ Week1/AFLpp/afl_control
 Week1/AFLpp/afl_heap
 Week1/AFLpp/afl_stack
 Week1/AFLpp/afl_uaf
+build/
+results/
+targets/fuzzer_test_suite/
+docs/week2/edge_vs_block/demo_block
+docs/week2/edge_vs_block/demo_edge
+docs/week2/edge_vs_block/*.o
+docs/week2/edge_vs_block/*.ll
+docs/week2/edge_vs_block/.*.dot

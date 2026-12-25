@@ -1,0 +1,13 @@
+{
+  "name": "baseline_json_libfuzzer",
+  "target": "./build/fts/json/json-2017-02-12_libfuzzer",
+  "target_name": "json-2017-02-12",
+  "fuzzer": "libfuzzer",
+  "seeds": "./targets/fuzzer_test_suite/json-2017-02-12/seeds",
+  "timeout_seconds": 20,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_json_libfuzzer"
+}

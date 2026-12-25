@@ -1,0 +1,13 @@
+{
+  "name": "parser_bug1_libfuzzer",
+  "target": "./build/targets/parser_bug1_libfuzzer",
+  "target_name": "parser_bug1",
+  "fuzzer": "libfuzzer",
+  "seeds": "./targets/week1_parser/seeds",
+  "timeout_seconds": 30,
+  "trials": 5,
+  "cpus": [0, 1, 2, 3],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/parser_bug1_libfuzzer"
+}

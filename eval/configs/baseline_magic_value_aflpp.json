@@ -1,0 +1,19 @@
+{
+  "name": "baseline_magic_value_aflpp",
+  "target": "./build/targets/magic_value_aflpp",
+  "target_name": "magic_value",
+  "fuzzer": "aflpp",
+  "seeds": "./targets/toy/magic_value/seeds",
+  "timeout_seconds": 30,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_magic_value_aflpp",
+  "aflpp": {
+    "memory_limit": "none",
+    "bench_until_crash": true,
+    "asan_options": "abort_on_error=1:symbolize=0:detect_leaks=0",
+    "extra_args": []
+  }
+}

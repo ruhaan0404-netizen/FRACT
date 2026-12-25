@@ -1,0 +1,19 @@
+{
+  "name": "baseline_sqlite_aflpp",
+  "target": "./build/fts/sqlite/sqlite-2016-11-14_aflpp",
+  "target_name": "sqlite-2016-11-14",
+  "fuzzer": "aflpp",
+  "seeds": "./targets/fts_seeds/sqlite",
+  "timeout_seconds": 20,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_sqlite_aflpp",
+  "aflpp": {
+    "memory_limit": "none",
+    "bench_until_crash": true,
+    "asan_options": "abort_on_error=1:symbolize=0:detect_leaks=0",
+    "extra_args": []
+  }
+}

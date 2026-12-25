@@ -1,0 +1,13 @@
+{
+  "name": "baseline_checksum_libfuzzer",
+  "target": "./build/targets/checksum_libfuzzer",
+  "target_name": "checksum",
+  "fuzzer": "libfuzzer",
+  "seeds": "./targets/toy/checksum/seeds",
+  "timeout_seconds": 30,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_checksum_libfuzzer"
+}

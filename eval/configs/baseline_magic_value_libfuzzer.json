@@ -1,0 +1,13 @@
+{
+  "name": "baseline_magic_value_libfuzzer",
+  "target": "./build/targets/magic_value_libfuzzer",
+  "target_name": "magic_value",
+  "fuzzer": "libfuzzer",
+  "seeds": "./targets/toy/magic_value/seeds",
+  "timeout_seconds": 30,
+  "trials": 5,
+  "cpus": [0],
+  "seed_base": 1,
+  "stop_on_crash": true,
+  "output_dir": "./results/baseline_magic_value_libfuzzer"
+}
